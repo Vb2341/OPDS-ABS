@@ -14,6 +14,14 @@ from opds_abs.utils.error_utils import log_error, handle_exception
 # Set up logging
 logger = logging.getLogger(__name__)
 
+
+def _series_sequence(item):
+    """Return the numeric series sequence, using zero when it is missing."""
+    series = item.get("media", {}).get("metadata", {}).get("series") or {}
+    sequence = series.get("sequence")
+    return float(sequence if sequence is not None else 0)
+
+
 class SeriesFeedGenerator(BaseFeedGenerator):
     """Generator for series feed.
 
@@ -210,7 +218,7 @@ class SeriesFeedGenerator(BaseFeedGenerator):
             # Sort by series sequence number if available
             sorted_items = sorted(
                 filtered_items,
-                key=lambda x: x.get('media', {}).get('metadata', {}).get('series', {}).get('sequence', 0)
+                key=_series_sequence
             )
 
             # Get the most common author from the series items
@@ -331,7 +339,7 @@ class SeriesFeedGenerator(BaseFeedGenerator):
             # But let's ensure they are sorted correctly just to be safe
             sorted_library_items = sorted(
                 library_items,
-                key=lambda x: float(x.get('media', {}).get('metadata', {}).get('series', {}).get('sequence', 0))
+                key=_series_sequence
             )
 
             logger.debug("Sorted %d items by sequence number for %s", len(sorted_library_items), series_name)
